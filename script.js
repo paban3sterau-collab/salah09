@@ -206,34 +206,22 @@ let stateRecords = [];
 let editingLanudKey = null;
 let recentHighlightKey = null;
 
-/* ============================================================================
-   PEMBERSIHAN ELEMEN / BADGE "TERHUBUNG KV WORKER" DI DOM
-   ============================================================================ */
 function removeKVWorkerBadge() {
-    const selectors = [
-        "#kv-status-badge",
-        ".kv-badge",
-        "[data-kv-worker]",
-        "[id*='kv-worker']",
-        "[class*='kv-worker']"
-    ];
-    document.querySelectorAll(selectors.join(",")).forEach((node) => node.remove());
+    document
+        .querySelectorAll("#kv-status-badge, .kv-badge, .badge-kv-worker, [data-kv-worker], [id*='kv-worker'], [class*='kv-worker']")
+        .forEach((node) => node.remove());
 
-    const allElements = Array.from(document.querySelectorAll("body *"));
-    allElements.forEach((node) => {
+    Array.from(document.querySelectorAll("body *")).forEach((node) => {
         if (node.children.length === 0) {
             const text = (node.textContent || "").trim().toLowerCase();
             if (text.includes("terhubung kv worker")) {
-                const target = node.closest("div, span, button, a, p, li, td, th") || node;
-                target.remove();
+                const container = node.closest("div, span, button, a, p, li, td, th") || node;
+                container.remove();
             }
         }
     });
 }
 
-/* ============================================================================
-   UTILITAS WAKTU, TANGGAL & FORMAT ANGKA
-   ============================================================================ */
 function formatClockForTimeZone(dateObj, timeZone) {
     return new Intl.DateTimeFormat("id-ID", {
         timeZone,
@@ -254,17 +242,16 @@ function getTodayDateWIB() {
         day: "2-digit"
     }).formatToParts(new Date());
     const map = {};
-    parts.forEach((p) => {
-        map[p.type] = p.value;
-    });
+    parts.forEach((p) => { map[p.type] = p.value; });
     return `${map.year}-${map.month}-${map.day}`;
 }
 
-function getNowTimestampWIB() {
-    const now = new Date();
-    const tgl = getTodayDateWIB();
-    const jam = formatClockForTimeZone(now, "Asia/Jakarta");
-    return `${tgl} ${jam} WIB`;
+function getInitialStampWIB() {
+    return `Data awal (${getTodayDateWIB()})`;
+}
+
+function getUpdateStampWIB() {
+    return `${getTodayDateWIB()} ${formatClockForTimeZone(new Date(), "Asia/Jakarta")} WIB`;
 }
 
 function normalizeDateInput(val) {
@@ -299,7 +286,7 @@ function updateClocks() {
     if (el.cardJamWit) el.cardJamWit.textContent = `${wit} WIT`;
 
     if (el.tanggalOperasiHeader) {
-        const tanggalIndo = new Intl.DateTimeFormat("id-ID", {
+        el.tanggalOperasiHeader.textContent = new Intl.DateTimeFormat("id-ID", {
             timeZone: "Asia/Jakarta",
             weekday: "long",
             day: "2-digit",
@@ -308,7 +295,6 @@ function updateClocks() {
         })
             .format(now)
             .toUpperCase();
-        el.tanggalOperasiHeader.textContent = tanggalIndo;
     }
 }
 
@@ -323,9 +309,7 @@ function parseNumber(val) {
 
 function formatNumber(val) {
     const num = parseNumber(val);
-    return Number.isInteger(num)
-        ? String(num)
-        : num.toLocaleString("id-ID", { maximumFractionDigits: 2 });
+    return Number.isInteger(num) ? String(num) : num.toLocaleString("id-ID", { maximumFractionDigits: 2 });
 }
 
 function escapeHtml(str) {
@@ -336,9 +320,6 @@ function escapeHtml(str) {
         .replace(/"/g, "&quot;");
 }
 
-/* ============================================================================
-   PENYIMPANAN DATA: LOCALSTORAGE, FIREBASE & CLOUDFLARE WORKER
-   ============================================================================ */
 function buildInitialRecords() {
     const today = getTodayDateWIB();
     const records = [];
@@ -359,7 +340,7 @@ function buildInitialRecords() {
                     kondisi: item.kondisi || "Sesuai",
                     keterangan: item.keterangan || "",
                     pelapor: "Tim Satgas Hanpangan Satuan",
-                    updateTerakhir: `Data awal (${today})`,
+                    updateTerakhir: getInitialStampWIB(),
                     isUpdated: false,
                     updatedAtMs: 0
                 });
@@ -386,10 +367,11 @@ function loadLocal() {
     }
 }
 
-function setStatusBadge(text, isOnline = false) {
+function setStatusBadge(label, isOnline = false) {
     if (!el.statusSinkron) return;
-    if (text) el.statusSinkron.textContent = text;
+    el.statusSinkron.textContent = label || "Mode Lokal";
     el.statusSinkron.className = isOnline ? "status-badge online" : "status-badge";
+    removeKVWorkerBadge();
 }
 
 function initFirebaseIfConfigured() {
@@ -402,9 +384,7 @@ function initFirebaseIfConfigured() {
     if (!hasFirebase) return false;
 
     try {
-        if (!firebase.apps.length) {
-            firebase.initializeApp(FIREBASE_CONFIG);
-        }
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         dbRef = firebase.database().ref(FIREBASE_DB_PATH);
         setStatusBadge("Terhubung Cloud", true);
         dbRef.on("value", (snap) => {
@@ -431,7 +411,6 @@ async function initStorage() {
     renderAll();
 
     if (initFirebaseIfConfigured()) return;
-
     if (!WORKER_API_URL) return;
 
     try {
@@ -444,7 +423,7 @@ async function initStorage() {
             saveLocal();
             renderAll();
         }
-        setStatusBadge("Sinkron Server", true);
+        setStatusBadge("Mode Lokal", false);
     } catch (_) {
         setStatusBadge("Mode Lokal", false);
     }
@@ -452,28 +431,16 @@ async function initStorage() {
 
 function persistRecords() {
     saveLocal();
-
-    if (dbRef) {
-        dbRef.set(stateRecords).catch(() => {});
-    }
-
+    if (dbRef) dbRef.set(stateRecords).catch(() => {});
     if (WORKER_API_URL) {
         fetch(WORKER_API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ records: stateRecords })
-        })
-            .then((res) => {
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                setStatusBadge("Sinkron Server", true);
-            })
-            .catch(() => {});
+        }).catch(() => {});
     }
 }
 
-/* ============================================================================
-   DROPDOWN & FORM INPUT MASSAL KOMODITAS LANUD
-   ============================================================================ */
 function populateLanudSelect(kodauValue, selectedLanud = "") {
     el.lanud.innerHTML = "";
     if (!kodauValue || !DATA_WILAYAH_LANUD[kodauValue]) {
@@ -501,41 +468,27 @@ function createBulkCard(item = {}) {
         (s) => `<option value="${s}" ${item.sektor === s ? "selected" : ""}>${s}</option>`
     ).join("");
 
-    const tanamIso = escapeHtml(normalizeDateInput(item.masaTanam));
-    const panenIso = escapeHtml(normalizeDateInput(item.masaPanen));
-
     card.innerHTML = `
         <div class="bulk-item-top">
-            <input
-                type="text"
-                class="bulk-komoditas-nama"
-                placeholder="Nama Komoditas (mis. Padi, Jagung)"
-                value="${escapeHtml(item.komoditas || "")}"
-                required
-            >
+            <input type="text" class="bulk-komoditas-nama" placeholder="Nama Komoditas" value="${escapeHtml(item.komoditas || "")}" required>
             <select class="bulk-sektor" aria-label="Sektor">${sektorOptions}</select>
             <button type="button" class="btn-hapus-baris-bulk" title="Hapus komoditas">&times;</button>
         </div>
         <div class="bulk-kondisi-row">
             <select class="bulk-kondisi-lapangan" aria-label="Kondisi Lapangan">
-                <option value="Sesuai" ${item.kondisi !== "Tidak Sesuai" ? "selected" : ""}>Sesuai</option>
+                <option value="Sesuai" ${!isTidakSesuai ? "selected" : ""}>Sesuai</option>
                 <option value="Tidak Sesuai" ${isTidakSesuai ? "selected" : ""}>Tidak Sesuai</option>
             </select>
-            <input
-                type="text"
-                class="bulk-keterangan-lapangan"
-                placeholder="Keterangan / catatan lapangan (opsional)"
-                value="${escapeHtml(item.keterangan || "")}"
-            >
+            <input type="text" class="bulk-keterangan-lapangan" placeholder="Keterangan (opsional)" value="${escapeHtml(item.keterangan || "")}">
         </div>
         <div class="bulk-item-grid">
             <div class="bulk-mini-field">
                 <label>Masa Tanam</label>
-                <input type="date" class="bulk-masa-tanam" value="${tanamIso}">
+                <input type="date" class="bulk-masa-tanam" value="${escapeHtml(normalizeDateInput(item.masaTanam))}">
             </div>
             <div class="bulk-mini-field">
                 <label>Masa Panen</label>
-                <input type="date" class="bulk-masa-panen" value="${panenIso}">
+                <input type="date" class="bulk-masa-panen" value="${escapeHtml(normalizeDateInput(item.masaPanen))}">
             </div>
             <div class="bulk-mini-field">
                 <label>Luas Lahan (M)</label>
@@ -548,31 +501,23 @@ function createBulkCard(item = {}) {
         </div>
     `;
 
-    const selKondisi = card.querySelector(".bulk-kondisi-lapangan");
-    selKondisi.addEventListener("change", () => {
-        card.classList.toggle("is-tidak-sesuai", selKondisi.value === "Tidak Sesuai");
-    });
-
     card.querySelector(".btn-hapus-baris-bulk").addEventListener("click", () => {
         card.remove();
         refreshBulkTotalsBar();
     });
-
     card.querySelectorAll(".bulk-luas, .bulk-hasil").forEach((inp) => {
         inp.addEventListener("input", refreshBulkTotalsBar);
     });
-
     return card;
 }
 
 function refreshBulkTotalsBar() {
     const cards = Array.from(el.bulkList.querySelectorAll(".bulk-item-card"));
-    let totalsBar = el.bulkList.querySelector(".bulk-totals-bar");
-
+    const totalsBar = el.bulkList.querySelector(".bulk-totals-bar");
     if (!cards.length) {
         if (totalsBar) totalsBar.remove();
         if (!el.bulkList.querySelector(".bulk-empty")) {
-            el.bulkList.innerHTML = `<p class="bulk-empty">Belum ada komoditas. Klik <strong>+ Komoditas</strong> untuk menambah.</p>`;
+            el.bulkList.innerHTML = `<p class="bulk-empty">Belum ada komoditas. Klik <strong>+ Komoditas</strong>.</p>`;
         }
         return;
     }
@@ -584,16 +529,14 @@ function refreshBulkTotalsBar() {
         sumHasil += parseNumber(c.querySelector(".bulk-hasil")?.value);
     });
 
-    if (!totalsBar) {
-        totalsBar = document.createElement("div");
-        totalsBar.className = "bulk-totals-bar";
-        el.bulkList.prepend(totalsBar);
-    }
-    totalsBar.innerHTML = `
+    const bar = totalsBar || document.createElement("div");
+    bar.className = "bulk-totals-bar";
+    bar.innerHTML = `
         <span>Item: <strong>${cards.length}</strong></span>
         <span>Luas: <strong>${formatNumber(sumLuas)} M</strong></span>
         <span>Hasil: <strong>${formatNumber(sumHasil)} Ton</strong></span>
     `;
+    if (!totalsBar) el.bulkList.prepend(bar);
 }
 
 function loadBulkKomoditasForLanud(kodau, lanud) {
@@ -604,22 +547,16 @@ function loadBulkKomoditasForLanud(kodau, lanud) {
     }
 
     const existing = stateRecords.filter((r) => r.kodau === kodau && r.lanud === lanud);
-    const sourceItems = existing.length
-        ? existing
-        : (DATA_WILAYAH_LANUD[kodau]?.[lanud] || []);
+    const sourceItems = existing.length ? existing : (DATA_WILAYAH_LANUD[kodau]?.[lanud] || []);
 
     if (existing.length) {
-        if (!el.tanggal.value) el.tanggal.value = existing[0].tanggal || getTodayDateWIB();
-        if (!el.pelapor.value && existing[0].pelapor && existing[0].pelapor !== "Tim Satgas Hanpangan Satuan") {
+        if (existing[0].tanggal) el.tanggal.value = normalizeDateInput(existing[0].tanggal) || getTodayDateWIB();
+        if (existing[0].pelapor && existing[0].pelapor !== "Tim Satgas Hanpangan Satuan") {
             el.pelapor.value = existing[0].pelapor;
         }
-    } else if (!el.tanggal.value) {
-        el.tanggal.value = getTodayDateWIB();
     }
 
-    sourceItems.forEach((item) => {
-        el.bulkList.appendChild(createBulkCard(item));
-    });
+    sourceItems.forEach((item) => el.bulkList.appendChild(createBulkCard(item)));
     refreshBulkTotalsBar();
 }
 
@@ -643,56 +580,41 @@ function handleFormSubmit(e) {
     const tanggal = el.tanggal.value || getTodayDateWIB();
     const pelapor = (el.pelapor.value || "").trim();
 
-    if (!kodau || !lanud) {
-        alert("Silakan pilih KODAU dan Satuan / Lanud terlebih dahulu.");
-        return;
-    }
-    if (!pelapor) {
-        alert("Silakan isi nama / pangkat petugas pelapor.");
-        el.pelapor.focus();
+    if (!kodau || !lanud || !pelapor) {
+        alert("Lengkapi KODAU, Satuan / Lanud, dan Petugas Pelapor.");
         return;
     }
 
     const cards = Array.from(el.bulkList.querySelectorAll(".bulk-item-card"));
     if (!cards.length) {
-        alert("Tambahkan minimal satu komoditas sebelum menyimpan.");
+        alert("Tambahkan minimal satu komoditas.");
         return;
     }
 
     const nowMs = Date.now();
-    const stampWib = getNowTimestampWIB();
+    const stampWib = getUpdateStampWIB();
     const newRecords = [];
 
     for (let i = 0; i < cards.length; i++) {
         const card = cards[i];
         const komoditas = (card.querySelector(".bulk-komoditas-nama")?.value || "").trim();
         if (!komoditas) {
-            alert(`Nama komoditas pada baris ke-${i + 1} tidak boleh kosong.`);
-            card.querySelector(".bulk-komoditas-nama")?.focus();
+            alert(`Nama komoditas pada baris ke-${i + 1} wajib diisi.`);
             return;
         }
-
-        const sektor = card.querySelector(".bulk-sektor")?.value || "Pertanian";
-        const kondisi = card.querySelector(".bulk-kondisi-lapangan")?.value || "Sesuai";
-        const keterangan = (card.querySelector(".bulk-keterangan-lapangan")?.value || "").trim();
-        const masaTanam = normalizeDateInput(card.querySelector(".bulk-masa-tanam")?.value);
-        const masaPanen = normalizeDateInput(card.querySelector(".bulk-masa-panen")?.value);
-        const luas = parseNumber(card.querySelector(".bulk-luas")?.value);
-        const hasil = parseNumber(card.querySelector(".bulk-hasil")?.value);
-
         newRecords.push({
             id: `${kodau}__${lanud}__${nowMs}__${i}`,
             tanggal,
             kodau,
             lanud,
-            sektor,
+            sektor: card.querySelector(".bulk-sektor")?.value || "Pertanian",
             komoditas,
-            masaTanam,
-            masaPanen,
-            luas,
-            hasil,
-            kondisi,
-            keterangan,
+            masaTanam: normalizeDateInput(card.querySelector(".bulk-masa-tanam")?.value),
+            masaPanen: normalizeDateInput(card.querySelector(".bulk-masa-panen")?.value),
+            luas: parseNumber(card.querySelector(".bulk-luas")?.value),
+            hasil: parseNumber(card.querySelector(".bulk-hasil")?.value),
+            kondisi: card.querySelector(".bulk-kondisi-lapangan")?.value || "Sesuai",
+            keterangan: (card.querySelector(".bulk-keterangan-lapangan")?.value || "").trim(),
             pelapor,
             updateTerakhir: stampWib,
             isUpdated: true,
@@ -700,12 +622,10 @@ function handleFormSubmit(e) {
         });
     }
 
-    stateRecords = stateRecords
-        .filter((r) => !(r.kodau === kodau && r.lanud === lanud))
-        .concat(newRecords);
-
+    stateRecords = stateRecords.filter((r) => !(r.kodau === kodau && r.lanud === lanud)).concat(newRecords);
     recentHighlightKey = makeLanudKey(kodau, lanud);
     editingLanudKey = null;
+
     if (el.btnBatalEdit) el.btnBatalEdit.hidden = true;
     if (el.judulForm) el.judulForm.textContent = "Update Semua Komoditas Lanud";
     if (el.btnSimpanForm) el.btnSimpanForm.textContent = "Simpan Semua Komoditas Lanud";
@@ -714,16 +634,12 @@ function handleFormSubmit(e) {
     renderAll();
 
     if (el.aktivitasTerbaru) {
-        el.aktivitasTerbaru.className = "aktivitas-bar terupdate";
         el.aktivitasTerbaru.innerHTML = `
-            Berhasil menyimpan <strong>${newRecords.length}</strong> komoditas untuk <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) oleh <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
+            Update terbaru: <strong>${escapeHtml(lanud)}</strong> (${escapeHtml(kodau)}) — <strong>${newRecords.length}</strong> komoditas disatukan dalam 1 baris &bull; Pelapor: <strong>${escapeHtml(pelapor)}</strong> &bull; <span>${escapeHtml(stampWib)}</span>
         `;
     }
 }
 
-/* ============================================================================
-   PENGELOMPOKAN, FILTER, KPI & RENDER TABEL
-   ============================================================================ */
 function groupRecordsByLanud(records) {
     const map = new Map();
 
@@ -736,7 +652,7 @@ function groupRecordsByLanud(records) {
                 lanud: rec.lanud,
                 tanggal: rec.tanggal || getTodayDateWIB(),
                 pelapor: rec.pelapor || "Tim Satgas Hanpangan Satuan",
-                updateTerakhir: rec.updateTerakhir || `Data awal (${rec.tanggal || getTodayDateWIB()})`,
+                updateTerakhir: rec.updateTerakhir || getInitialStampWIB(),
                 isUpdated: Boolean(rec.isUpdated),
                 updatedAtMs: Number(rec.updatedAtMs || 0),
                 totalLuas: 0,
@@ -744,6 +660,7 @@ function groupRecordsByLanud(records) {
                 items: []
             });
         }
+
         const grp = map.get(key);
         grp.items.push(rec);
         grp.totalLuas += parseNumber(rec.luas);
@@ -761,8 +678,7 @@ function groupRecordsByLanud(records) {
     return Array.from(map.values()).sort((a, b) => {
         const ka = kodauOrder[a.kodau] ?? 99;
         const kb = kodauOrder[b.kodau] ?? 99;
-        if (ka !== kb) return ka - kb;
-        return a.lanud.localeCompare(b.lanud, "id");
+        return ka !== kb ? ka - kb : a.lanud.localeCompare(b.lanud, "id");
     });
 }
 
@@ -775,7 +691,7 @@ function getFilteredRecords() {
         if (fKodau !== "ALL" && r.kodau !== fKodau) return false;
         if (fLanud !== "ALL" && r.lanud !== fLanud) return false;
         if (q) {
-            const hay = `${r.kodau} ${r.lanud} ${r.sektor} ${r.komoditas} ${r.pelapor} ${r.keterangan} ${r.kondisi}`.toLowerCase();
+            const hay = `${r.kodau} ${r.lanud} ${r.sektor} ${r.komoditas} ${r.pelapor} ${r.keterangan}`.toLowerCase();
             if (!hay.includes(q)) return false;
         }
         return true;
@@ -798,9 +714,9 @@ function populateFilterLanud() {
         }
     });
 
-    const sortedLanud = Array.from(lanudSet).sort((a, b) => a.localeCompare(b, "id"));
-    el.filterLanud.innerHTML = `<option value="ALL">Semua Lanud (${sortedLanud.length})</option>`;
-    sortedLanud.forEach((l) => {
+    const sorted = Array.from(lanudSet).sort((a, b) => a.localeCompare(b, "id"));
+    el.filterLanud.innerHTML = `<option value="ALL">Semua Lanud (${sorted.length})</option>`;
+    sorted.forEach((l) => {
         const opt = document.createElement("option");
         opt.value = l;
         opt.textContent = l;
@@ -810,78 +726,33 @@ function populateFilterLanud() {
 }
 
 function renderKPI(filteredRecords) {
-    const sumLuas = filteredRecords.reduce((acc, r) => acc + parseNumber(r.luas), 0);
-    const sumHasil = filteredRecords.reduce((acc, r) => acc + parseNumber(r.hasil), 0);
-
     el.kpiJumlah.textContent = `${filteredRecords.length} Data`;
-    el.totalLuas.textContent = `${formatNumber(sumLuas)} M`;
-    el.totalHasil.textContent = `${formatNumber(sumHasil)} Ton`;
-}
-
-function renderActivityBanner(groups) {
-    if (!el.aktivitasTerbaru) return;
-
-    const latestUpdated = [...stateRecords]
-        .filter((r) => r.isUpdated && Number(r.updatedAtMs || 0) > 0)
-        .sort((a, b) => Number(b.updatedAtMs) - Number(a.updatedAtMs))[0];
-
-    if (latestUpdated) {
-        el.aktivitasTerbaru.className = "aktivitas-bar terupdate";
-        el.aktivitasTerbaru.innerHTML = `
-            Update terbaru: <strong>${escapeHtml(latestUpdated.lanud)}</strong> (${escapeHtml(latestUpdated.kodau)}) &bull;
-            Komoditas <strong>${escapeHtml(latestUpdated.komoditas)}</strong> &bull;
-            Pelapor: <strong>${escapeHtml(latestUpdated.pelapor)}</strong> &bull;
-            <span>${escapeHtml(latestUpdated.updateTerakhir)}</span>
-        `;
-        return;
-    }
-
-    el.aktivitasTerbaru.className = "aktivitas-bar";
-    el.aktivitasTerbaru.innerHTML = `
-        Menampilkan <strong>${groups.length}</strong> satuan/Lanud (${stateRecords.length} komoditas) per KODAU &amp; Lanud secara terkelompok (1 rumah).
-    `;
+    el.totalLuas.textContent = `${formatNumber(filteredRecords.reduce((s, r) => s + parseNumber(r.luas), 0))} M`;
+    el.totalHasil.textContent = `${formatNumber(filteredRecords.reduce((s, r) => s + parseNumber(r.hasil), 0))} Ton`;
 }
 
 function renderTable(groups) {
     el.outputTbody.innerHTML = "";
-
     if (!groups.length) {
-        el.outputTbody.innerHTML = `
-            <tr>
-                <td colspan="11" style="text-align:center; padding:18px; color:#475569;">
-                    Tidak ada data yang sesuai dengan filter saat ini.
-                </td>
-            </tr>
-        `;
+        el.outputTbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:16px;">Tidak ada data sesuai filter.</td></tr>`;
         return;
     }
 
     groups.forEach((grp, idx) => {
         const tr = document.createElement("tr");
-        if (recentHighlightKey && grp.key === recentHighlightKey) {
-            tr.classList.add("row-recent");
-        }
-        if (editingLanudKey && grp.key === editingLanudKey) {
-            tr.classList.add("row-editing");
-        }
+        if (recentHighlightKey && grp.key === recentHighlightKey) tr.classList.add("row-recent");
+        if (editingLanudKey && grp.key === editingLanudKey) tr.classList.add("row-editing");
 
-        const sektorUnik =
-            Array.from(new Set(grp.items.map((i) => i.sektor).filter(Boolean))).join(", ") || "-";
-
-        const tanamList = grp.items
-            .map((i) => formatDateDMY(i.masaTanam))
-            .filter((v) => v !== "-");
-        const panenList = grp.items
-            .map((i) => formatDateDMY(i.masaPanen))
-            .filter((v) => v !== "-");
+        const sektorUnik = Array.from(new Set(grp.items.map((i) => i.sektor).filter(Boolean))).join(", ") || "-";
+        const tanamUnik = Array.from(new Set(grp.items.map((i) => formatDateDMY(i.masaTanam)).filter((v) => v !== "-"))).join(", ") || "-";
+        const panenUnik = Array.from(new Set(grp.items.map((i) => formatDateDMY(i.masaPanen)).filter((v) => v !== "-"))).join(", ") || "-";
 
         const chipsHtml = grp.items
             .map((it) => {
                 const tidakSesuai = it.kondisi === "Tidak Sesuai";
-                const infoAngka = `${formatNumber(it.luas)} M &bull; ${formatNumber(it.hasil)} Ton`;
                 const ket = it.keterangan ? ` (${escapeHtml(it.keterangan)})` : "";
-                return `<span class="komoditas-chip ${tidakSesuai ? "komoditas-chip-tidak-sesuai" : ""}" data-rec-id="${escapeHtml(it.id)}">
-                    <strong>${escapeHtml(it.komoditas)}</strong>: ${infoAngka}${ket}
+                return `<span class="komoditas-chip ${tidakSesuai ? "komoditas-chip-tidak-sesuai" : ""}">
+                    <strong>${escapeHtml(it.komoditas)}</strong>: ${formatNumber(it.luas)} M &bull; ${formatNumber(it.hasil)} Ton${ket}
                     ${tidakSesuai ? `<span class="badge-tidak-sesuai">Tidak Sesuai</span>` : ""}
                 </span>`;
             })
@@ -894,85 +765,34 @@ function renderTable(groups) {
             <td><strong>${escapeHtml(grp.lanud)}</strong></td>
             <td>${escapeHtml(sektorUnik)}</td>
             <td><div class="komoditas-chips-wrap">${chipsHtml}</div></td>
-            <td>${escapeHtml(tanamList.length ? Array.from(new Set(tanamList)).join(", ") : "-")}</td>
-            <td>${escapeHtml(panenList.length ? Array.from(new Set(panenList)).join(", ") : "-")}</td>
-            <td class="editable-cell" contenteditable="true" data-group-key="${escapeHtml(grp.key)}" data-field="totalLuas" title="Klik untuk edit total luas (M)">${escapeHtml(formatNumber(grp.totalLuas))}</td>
-            <td class="editable-cell" contenteditable="true" data-group-key="${escapeHtml(grp.key)}" data-field="totalHasil" title="Klik untuk edit total hasil (Ton)">${escapeHtml(formatNumber(grp.totalHasil))}</td>
+            <td>${escapeHtml(tanamUnik)}</td>
+            <td>${escapeHtml(panenUnik)}</td>
             <td class="editable-cell" contenteditable="true" data-group-key="${escapeHtml(grp.key)}" data-field="pelapor" title="Klik untuk edit pelapor">${escapeHtml(grp.pelapor)}</td>
+            <td>${escapeHtml(grp.updateTerakhir)}</td>
+            <td class="col-aksi">
+                <div class="aksi-group">
+                    <button type="button" class="btn-aksi-lanud">Update Lanud</button>
+                    <button type="button" class="btn-hapus-lanud">Hapus</button>
+                </div>
+            </td>
         `;
-
-        const aksiTd = document.createElement("td");
-        aksiTd.className = "col-aksi";
-        const btnUpdate = document.createElement("button");
-        btnUpdate.type = "button";
-        btnUpdate.className = "btn-aksi-lanud";
-        btnUpdate.textContent = "Update Lanud";
-        btnUpdate.addEventListener("click", () => {
-            editingLanudKey = grp.key;
-            if (el.judulForm) el.judulForm.textContent = `Update Komoditas — ${grp.lanud}`;
-            if (el.btnSimpanForm) el.btnSimpanForm.textContent = "Simpan Perubahan Lanud";
-            if (el.btnBatalEdit) el.btnBatalEdit.hidden = false;
-
-            el.kodau.value = grp.kodau;
-            populateLanudSelect(grp.kodau, grp.lanud);
-            el.tanggal.value = normalizeDateInput(grp.tanggal) || getTodayDateWIB();
-            el.pelapor.value = grp.pelapor === "Tim Satgas Hanpangan Satuan" ? "" : grp.pelapor;
-            loadBulkKomoditasForLanud(grp.kodau, grp.lanud);
-
-            renderAll();
-            document.getElementById("bagian-input")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-        aksiTd.appendChild(btnUpdate);
-        tr.appendChild(aksiTd);
 
         tr.querySelectorAll(".editable-cell").forEach((cell) => {
             cell.addEventListener("blur", () => {
-                const field = cell.dataset.field;
                 const rawVal = (cell.textContent || "").trim();
                 const nowMs = Date.now();
-                const stampWib = getNowTimestampWIB();
+                const stampWib = getUpdateStampWIB();
 
-                const matching = stateRecords.filter(
-                    (r) => makeLanudKey(r.kodau, r.lanud) === grp.key
-                );
+                const matching = stateRecords.filter((r) => makeLanudKey(r.kodau, r.lanud) === grp.key);
                 if (!matching.length) return;
 
-                if (field === "pelapor") {
-                    const nextPelapor = rawVal || "Tim Satgas Hanpangan Satuan";
-                    matching.forEach((r) => {
-                        r.pelapor = nextPelapor;
-                        r.updateTerakhir = stampWib;
-                        r.isUpdated = true;
-                        r.updatedAtMs = nowMs;
-                    });
-                } else if (field === "totalLuas" || field === "totalHasil") {
-                    const targetTotal = parseNumber(rawVal);
-                    const propKey = field === "totalLuas" ? "luas" : "hasil";
-                    const currentSum = matching.reduce((acc, r) => acc + parseNumber(r[propKey]), 0);
-
-                    if (currentSum > 0) {
-                        let running = 0;
-                        matching.forEach((r, i) => {
-                            if (i === matching.length - 1) {
-                                r[propKey] = Math.max(0, Number((targetTotal - running).toFixed(4)));
-                            } else {
-                                const share = Number(((parseNumber(r[propKey]) / currentSum) * targetTotal).toFixed(4));
-                                r[propKey] = share;
-                                running += share;
-                            }
-                            r.updateTerakhir = stampWib;
-                            r.isUpdated = true;
-                            r.updatedAtMs = nowMs + i;
-                        });
-                    } else {
-                        matching[0][propKey] = targetTotal;
-                        matching.forEach((r, i) => {
-                            r.updateTerakhir = stampWib;
-                            r.isUpdated = true;
-                            r.updatedAtMs = nowMs + i;
-                        });
-                    }
-                }
+                const nextPelapor = rawVal || "Tim Satgas Hanpangan Satuan";
+                matching.forEach((r) => {
+                    r.pelapor = nextPelapor;
+                    r.updateTerakhir = stampWib;
+                    r.isUpdated = true;
+                    r.updatedAtMs = nowMs;
+                });
 
                 recentHighlightKey = grp.key;
                 persistRecords();
@@ -987,6 +807,28 @@ function renderTable(groups) {
             });
         });
 
+        tr.querySelector(".btn-aksi-lanud").addEventListener("click", () => {
+            editingLanudKey = grp.key;
+            if (el.judulForm) el.judulForm.textContent = `Update Komoditas — ${grp.lanud}`;
+            if (el.btnSimpanForm) el.btnSimpanForm.textContent = "Simpan Perubahan Lanud";
+            if (el.btnBatalEdit) el.btnBatalEdit.hidden = false;
+            el.kodau.value = grp.kodau;
+            populateLanudSelect(grp.kodau, grp.lanud);
+            el.tanggal.value = normalizeDateInput(grp.tanggal) || getTodayDateWIB();
+            el.pelapor.value = grp.pelapor === "Tim Satgas Hanpangan Satuan" ? "" : grp.pelapor;
+            loadBulkKomoditasForLanud(grp.kodau, grp.lanud);
+            renderAll();
+            document.getElementById("bagian-input")?.scrollIntoView({ behavior: "smooth" });
+        });
+
+        tr.querySelector(".btn-hapus-lanud").addEventListener("click", () => {
+            if (!confirm(`Hapus seluruh data komoditas pada ${grp.lanud}?`)) return;
+            stateRecords = stateRecords.filter((item) => makeLanudKey(item.kodau, item.lanud) !== grp.key);
+            if (editingLanudKey === grp.key) resetForm();
+            persistRecords();
+            renderAll();
+        });
+
         el.outputTbody.appendChild(tr);
     });
 }
@@ -995,21 +837,13 @@ function renderAll() {
     const filtered = getFilteredRecords();
     const groups = groupRecordsByLanud(filtered);
     renderKPI(filtered);
-    renderActivityBanner(groups);
     renderTable(groups);
     removeKVWorkerBadge();
 }
 
-/* ============================================================================
-   EKSPOR EXCEL (.XLSX)
-   ============================================================================ */
 function downloadExcel() {
-    if (typeof XLSX === "undefined") {
-        alert("Pustaka SheetJS (XLSX) belum dimuat.");
-        return;
-    }
-    const filtered = getFilteredRecords();
-    const rows = filtered.map((r, idx) => ({
+    if (typeof XLSX === "undefined") return;
+    const rows = getFilteredRecords().map((r, idx) => ({
         No: idx + 1,
         Tanggal: formatDateDMY(r.tanggal),
         KODAU: r.kodau,
@@ -1022,69 +856,48 @@ function downloadExcel() {
         "Hasil (Ton)": parseNumber(r.hasil),
         Kondisi: r.kondisi || "Sesuai",
         Keterangan: r.keterangan || "",
-        Pelapor: r.pelapor || "",
-        "Update Terakhir": r.updateTerakhir || ""
+        Pelapor: r.pelapor,
+        "Update Terakhir": r.updateTerakhir
     }));
-
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Ketahanan Pangan TNI AU");
+    XLSX.utils.book_append_sheet(wb, ws, "Ketahanan Pangan");
     XLSX.writeFile(wb, `Ketahanan_Pangan_TNI_AU_${getTodayDateWIB()}.xlsx`);
 }
 
-/* ============================================================================
-   INISIALISASI EVENT LISTENER
-   ============================================================================ */
 document.addEventListener("DOMContentLoaded", () => {
     removeKVWorkerBadge();
-    const observer = new MutationObserver(() => removeKVWorkerBadge());
-    observer.observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(removeKVWorkerBadge).observe(document.body, { childList: true, subtree: true });
 
     updateClocks();
     setInterval(updateClocks, 1000);
 
-    if (el.btnUpdateWaktu) {
-        el.btnUpdateWaktu.addEventListener("click", () => {
-            updateClocks();
-            if (el.tanggal && !el.tanggal.value) {
-                el.tanggal.value = getTodayDateWIB();
-            }
-        });
-    }
-
-    if (el.tanggal && !el.tanggal.value) {
-        el.tanggal.value = getTodayDateWIB();
-    }
+    if (el.btnUpdateWaktu) el.btnUpdateWaktu.addEventListener("click", updateClocks);
+    if (el.tanggal && !el.tanggal.value) el.tanggal.value = getTodayDateWIB();
 
     el.kodau.addEventListener("change", () => {
         populateLanudSelect(el.kodau.value);
         loadBulkKomoditasForLanud(el.kodau.value, "");
     });
-
     el.lanud.addEventListener("change", () => {
         loadBulkKomoditasForLanud(el.kodau.value, el.lanud.value);
     });
 
     if (el.btnTambahKomoditasRow) {
         el.btnTambahKomoditasRow.addEventListener("click", () => {
-            const emptyEl = el.bulkList.querySelector(".bulk-empty");
-            if (emptyEl) emptyEl.remove();
+            el.bulkList.querySelector(".bulk-empty")?.remove();
             el.bulkList.appendChild(createBulkCard({ kondisi: "Sesuai", sektor: "Pertanian", luas: 0, hasil: 0 }));
             refreshBulkTotalsBar();
         });
     }
 
     el.form.addEventListener("submit", handleFormSubmit);
-
-    if (el.btnBatalEdit) {
-        el.btnBatalEdit.addEventListener("click", resetForm);
-    }
+    if (el.btnBatalEdit) el.btnBatalEdit.addEventListener("click", resetForm);
 
     el.filterKodau.addEventListener("change", () => {
         populateFilterLanud();
         renderAll();
     });
-
     el.filterLanud.addEventListener("change", renderAll);
     el.filterCari.addEventListener("input", renderAll);
 
@@ -1096,9 +909,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    if (el.btnDownloadExcel) {
-        el.btnDownloadExcel.addEventListener("click", downloadExcel);
-    }
+    if (el.btnDownloadExcel) el.btnDownloadExcel.addEventListener("click", downloadExcel);
 
     populateFilterLanud();
     initStorage();
