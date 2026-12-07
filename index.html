@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#021324">
+    <meta name="theme-color" content="#030b14">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="tniau-dashboard">
-    <!-- TOP BAR RESMI & JAM WILAYAH WIB / WITA / WIT -->
+    <!-- TOP BAR PROTOKOL & ZONA WAKTU WILAYAH -->
     <div class="au-topbar">
         <div class="wrapper topbar-inner">
             <span class="topbar-unit">MARKAS BESAR TNI ANGKATAN UDARA &bull; SWA BHUWANA PAKSA</span>
@@ -33,40 +33,40 @@
         </div>
     </div>
 
-    <!-- 1. SEMANTIC <header> -->
+    <!-- HEADER UTAMA PAPARAN PIMPINAN -->
     <header class="au-header">
         <div class="wrapper header-flex">
             <div class="header-brand">
-                <div class="logo-sbp" aria-label="Lambang Swa Bhuwana Paksa">
-                    <img
-                        src="logo-sbp.png"
-                        alt="Lambang Swa Bhuwana Paksa"
-                        onload="this.classList.add('is-loaded')"
-                        onerror="this.style.display='none'; this.nextElementSibling.classList.add('is-visible');"
-                    >
-                    <svg class="sbp-fallback-svg" viewBox="0 0 100 100" width="76" height="76" role="img" aria-label="Logo Swa Bhuwana Paksa">
-                        <defs>
-                            <radialGradient id="sbpMedallion" cx="50%" cy="38%" r="62%">
-                                <stop offset="0%" stop-color="#126994"/>
-                                <stop offset="68%" stop-color="#06344a"/>
-                                <stop offset="100%" stop-color="#021324"/>
-                            </radialGradient>
-                            <linearGradient id="sbpGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#fde68a"/>
-                                <stop offset="48%" stop-color="#f5b027"/>
-                                <stop offset="100%" stop-color="#b45309"/>
-                            </linearGradient>
-                        </defs>
-                        <circle cx="50" cy="50" r="46" fill="url(#sbpMedallion)" stroke="url(#sbpGold)" stroke-width="3.5"/>
-                        <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(253,230,138,0.45)" stroke-width="1" stroke-dasharray="3 2"/>
-                        <path d="M50 20 L53.5 29.5 L63.5 30 L55.6 36.2 L58.4 46 L50 40.3 L41.6 46 L44.4 36.2 L36.5 30 L46.5 29.5 Z" fill="url(#sbpGold)"/>
-                        <path d="M14 48 Q31 38 45 47 Q32 51 14 48 Z" fill="url(#sbpGold)" opacity="0.92"/>
-                        <path d="M86 48 Q69 38 55 47 Q68 51 86 48 Z" fill="url(#sbpGold)" opacity="0.92"/>
-                        <path d="M21 56 Q34 49 45 55 Q34 58 21 56 Z" fill="#fde68a" opacity="0.8"/>
-                        <path d="M79 56 Q66 49 55 55 Q66 58 79 56 Z" fill="#fde68a" opacity="0.8"/>
-                        <path d="M13 67 Q50 59 87 67 L84 80 Q50 72 16 80 Z" fill="#031629" stroke="url(#sbpGold)" stroke-width="1.6"/>
-                        <text x="50" y="74.5" text-anchor="middle" fill="#fde68a" font-family="Segoe UI, Arial, sans-serif" font-size="6.4" font-weight="800" letter-spacing="0.7">SWA BHUWANA PAKSA</text>
-                    </svg>
+                <div class="emblem-ring" aria-label="Lambang Swa Bhuwana Paksa">
+                    <div class="emblem-frame">
+                        <img
+                            src="logo-sbp.png"
+                            alt="Lambang Swa Bhuwana Paksa"
+                            class="emblem-img"
+                            onload="this.classList.add('is-loaded')"
+                            onerror="this.style.display='none'; this.nextElementSibling.classList.add('is-visible');"
+                        >
+                        <svg class="sbp-fallback-svg" viewBox="0 0 100 100" width="68" height="68" role="img" aria-label="Logo Swa Bhuwana Paksa">
+                            <defs>
+                                <radialGradient id="sbpMedallion" cx="50%" cy="35%" r="65%">
+                                    <stop offset="0%" stop-color="#1976a8"/>
+                                    <stop offset="65%" stop-color="#062f47"/>
+                                    <stop offset="100%" stop-color="#010d1a"/>
+                                </radialGradient>
+                                <linearGradient id="sbpGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fef08a"/>
+                                    <stop offset="48%" stop-color="#eab308"/>
+                                    <stop offset="100%" stop-color="#92400e"/>
+                                </linearGradient>
+                            </defs>
+                            <circle cx="50" cy="50" r="46.5" fill="url(#sbpMedallion)" stroke="url(#sbpGold)" stroke-width="3.5"/>
+                            <path d="M50 19 L53.6 29 L64 29.5 L55.8 36 L58.6 46 L50 40.2 L41.4 46 L44.2 36 L36 29.5 L46.4 29 Z" fill="url(#sbpGold)"/>
+                            <path d="M13 48 Q31 37 45 47 Q32 51.5 13 48 Z" fill="url(#sbpGold)"/>
+                            <path d="M87 48 Q69 37 55 47 Q68 51.5 87 48 Z" fill="url(#sbpGold)"/>
+                            <path d="M12 67.5 Q50 59 88 67.5 L84.5 80.5 Q50 72 15.5 80.5 Z" fill="#021121" stroke="url(#sbpGold)" stroke-width="1.6"/>
+                            <text x="50" y="75" text-anchor="middle" fill="#fef08a" font-family="Segoe UI, Arial, sans-serif" font-size="6.4" font-weight="800" letter-spacing="0.7">SWA BHUWANA PAKSA</text>
+                        </svg>
+                    </div>
                 </div>
                 <div class="header-kiri">
                     <span class="tag-mabes">TNI ANGKATAN UDARA &bull; SWA BHUWANA PAKSA</span>
@@ -76,15 +76,15 @@
             </div>
 
             <div class="header-kanan">
-                <span class="badge-kodau-top k1-bg">
+                <span class="badge-kodau-top">
                     <img src="Lambang_Koopsau_I.png.PNG" alt="Lambang KODAU I">
                     KODAU I
                 </span>
-                <span class="badge-kodau-top k2-bg">
+                <span class="badge-kodau-top">
                     <img src="Lambang_Kodau II_.png" alt="Lambang KODAU II">
                     KODAU II
                 </span>
-                <span class="badge-kodau-top k3-bg">
+                <span class="badge-kodau-top">
                     <img src="Lambang_Kodau III_.png" alt="Lambang KODAU III">
                     KODAU III
                 </span>
@@ -92,7 +92,7 @@
         </div>
     </header>
 
-    <!-- 2. SEMANTIC <nav> -->
+    <!-- BILAH NAVIGASI -->
     <nav class="au-nav" aria-label="Navigasi Utama">
         <div class="wrapper nav-inner">
             <ul class="nav-list">
@@ -105,13 +105,12 @@
         </div>
     </nav>
 
-    <!-- 3. SEMANTIC <main> -->
+    <!-- KONTEN UTAMA -->
     <main class="wrapper">
-        <!-- STRUKTUR KOMANDO KEWILAYAHAN & ZONA WAKTU -->
         <section id="komando-wilayah" class="visual-showcase" aria-label="Struktur Komando Kewilayahan">
             <div class="visual-showcase-head">
                 <h2>Struktur Komando Kewilayahan Ketahanan Pangan TNI AU</h2>
-                <span id="tanggal-operasi-header" class="panel-tag tag-sky">WAKTU OPERASI</span>
+                <span id="tanggal-operasi-header" class="tag-gold-solid">WAKTU OPERASI</span>
             </div>
             <div class="emblem-strip">
                 <div class="emblem-box">
@@ -141,7 +140,6 @@
             </div>
         </section>
 
-        <!-- 4. SEMANTIC <section>: RINGKASAN KPI -->
         <section class="kpi-strip" aria-label="Ringkasan Data Ketahanan Pangan">
             <div class="kpi-card kpi-navy">
                 <span class="kpi-label">Total Komoditas</span>
@@ -166,7 +164,6 @@
         </section>
 
         <div id="layout-utama" class="grid-layout">
-            <!-- KOLOM KIRI -->
             <div class="kolom-kiri">
                 <section id="bagian-input" class="panel panel-input" aria-label="Form Update Semua Komoditas Lanud">
                     <div class="panel-head">
@@ -226,7 +223,6 @@
                     </form>
                 </section>
 
-                <!-- 5. SEMANTIC <aside>: NARAHUBUNG -->
                 <aside id="narahubung-box" class="panel panel-kontak" aria-label="Narahubung">
                     <div class="panel-head">
                         <h2>Narahubung</h2>
@@ -243,7 +239,6 @@
                 </aside>
             </div>
 
-            <!-- KOLOM KANAN: <section> OUTPUT TABEL & 6. SEMANTIC <article> TATA CARA -->
             <section id="bagian-output" class="panel panel-output" aria-label="Output Data Ketahanan Pangan">
                 <div class="output-top">
                     <div class="panel-head output-title">
@@ -296,8 +291,6 @@
                                 <th>Komoditas</th>
                                 <th>Masa Tanam</th>
                                 <th>Masa Panen</th>
-                                <th>Luas (M)</th>
-                                <th>Hasil (Ton)</th>
                                 <th>Pelapor</th>
                                 <th>Update Terakhir</th>
                                 <th class="col-aksi">Aksi</th>
@@ -307,15 +300,14 @@
                     </table>
                 </div>
 
-                <!-- 6. SEMANTIC <article>: TATA CARA PENGISIAN DATA -->
                 <article id="tatacara-pengisian" class="tatacara-box">
                     <h3>Tata Cara Pengisian &amp; Update Data</h3>
                     <ol class="tatacara-list">
                         <li><strong>Pilih KODAU &amp; Satuan / Lanud:</strong> Pilih <strong>KODAU</strong> lalu pilih <strong>Satuan / Lanud</strong>. Seluruh komoditas Lanud akan langsung muncul sekaligus sehingga tidak perlu menginput satu per satu.</li>
                         <li><strong>Tambah Komoditas Bila Perlu:</strong> Klik tombol <strong>+ Komoditas</strong> jika ada komoditas tambahan di Lanud tersebut.</li>
                         <li><strong>Isi Tanggal, Pelapor, Luas (M) &amp; Hasil Panen (Ton):</strong> Masukkan tanggal update, identitas pelapor, tanggal masa tanam/panen, luas lahan (<strong>M</strong>), dan hasil panen (<strong>Ton</strong>) pada masing-masing komoditas.</li>
-                        <li><strong>Simpan Sekaligus:</strong> Klik <strong>Simpan Semua Komoditas Lanud</strong> agar seluruh komoditas Lanud ter-update bersamaan dan otomatis terhitung pada KPI &amp; rekap.</li>
-                        <li><strong>Edit Langsung di Tabel atau Klik Update Lanud:</strong> Anda dapat mengedit angka/teks langsung pada sel tabel atau klik <strong>Update Lanud</strong> untuk membuka seluruh komoditas Lanud ke form.</li>
+                        <li><strong>Simpan Sekaligus:</strong> Klik <strong>Simpan Semua Komoditas Lanud</strong> agar seluruh komoditas Lanud ter-update bersamaan dalam 1 baris rumah dan otomatis terhitung pada KPI &amp; rekap.</li>
+                        <li><strong>Edit Langsung di Tabel atau Klik Update Lanud:</strong> Anda dapat mengedit nama pelapor langsung pada sel tabel atau klik <strong>Update Lanud</strong> untuk membuka seluruh komoditas Lanud ke form.</li>
                         <li><strong>Filter &amp; Download Excel:</strong> Saring berdasarkan KODAU, Lanud, atau komoditas, lalu klik <strong>Download Excel</strong> untuk mengunduh rekap data.</li>
                     </ol>
                 </article>
@@ -323,7 +315,7 @@
         </div>
     </main>
 
-    <!-- 7. SEMANTIC <footer> -->
+    <!-- FOOTER -->
     <footer class="au-footer">
         <div class="wrapper footer-inner">
             <strong>TNI ANGKATAN UDARA &bull; SWA BHUWANA PAKSA</strong>
