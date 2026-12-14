@@ -1,6 +1,6 @@
 /* ============================================================================
  * DASHBOARD KETAHANAN PANGAN TNI ANGKATAN UDARA — MARKAS BESAR TNI ANGKATAN UDARA
- * File: style.css (STERAU = Admin, KOOPSUDNAS & KODAU = Monitoring, Lanud = Satuan)
+ * File: style.css (Tampilan Resmi Akun Instansi + STERAU Admin + Monitoring + Lanud)
  * ============================================================================ */
 
 :root {
@@ -99,14 +99,16 @@ select:focus-visible {
 }
 
 /* ============================================================================
- * MODAL LOGIN AKUN STERAU, KOOPSUDNAS, KODAU & LANUD
+ * GERBANG LOGIN RESMI AKUN INSTANSI (STERAU, KOOPSUDNAS, KODAU & LANUD)
  * ============================================================================ */
 .login-overlay {
     position: fixed;
     inset: 0;
     z-index: 90;
-    background: rgba(4, 13, 24, 0.78);
-    backdrop-filter: blur(4px);
+    background:
+        radial-gradient(circle at 50% 18%, rgba(229, 184, 43, 0.14), transparent 45%),
+        rgba(4, 13, 24, 0.84);
+    backdrop-filter: blur(5px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -120,33 +122,83 @@ select:focus-visible {
 
 .login-card {
     width: 100%;
-    max-width: 470px;
+    max-width: 490px;
     background: #ffffff;
-    border: 1px solid var(--border-light);
+    border: 1px solid #cbd5e1;
     border-top: 4px solid var(--gold-500);
     border-radius: 14px;
-    padding: 22px 24px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    padding: 20px 24px 22px;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
 }
 
-.login-card-head {
-    margin-bottom: 16px;
+.login-official-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 65%, var(--navy-800) 100%);
+    color: #ffffff;
+    border: 1px solid rgba(246, 216, 117, 0.35);
+    border-radius: 10px;
+    padding: 11px 13px;
+    margin-bottom: 14px;
+}
+
+.login-emblem-pair {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.login-emblem-circle {
+    width: 40px;
+    height: 40px;
+    padding: 3px;
+    border-radius: 50%;
+    background-color: var(--logo-bg);
+    border: 1.5px solid var(--gold-400);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.login-emblem-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.login-official-meta {
+    min-width: 0;
 }
 
 .login-badge {
     display: inline-block;
-    background: var(--navy-900);
+    background: rgba(246, 216, 117, 0.16);
     color: var(--gold-300);
-    font-size: 10.5px;
+    border: 1px solid rgba(246, 216, 117, 0.38);
+    font-size: 9.5px;
     font-weight: 800;
-    letter-spacing: 0.6px;
-    padding: 4px 10px;
+    letter-spacing: 0.65px;
+    padding: 2px 8px;
     border-radius: 999px;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
+}
+
+.login-instansi-sub {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: #e2e8f0;
+}
+
+.login-card-head {
+    margin-bottom: 12px;
 }
 
 .login-card-head h2 {
-    margin: 0 0 6px;
+    margin: 0 0 5px;
     font-size: 18.5px;
     font-weight: 800;
     color: var(--navy-950);
@@ -154,14 +206,92 @@ select:focus-visible {
 
 .login-card-head p {
     margin: 0;
-    font-size: 12.5px;
-    color: var(--text-muted);
+    font-size: 12px;
+    color: var(--slate-600);
+}
+
+.login-role-preview {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-light);
+    font-size: 11.5px;
+    color: var(--slate-700);
+    margin-bottom: 12px;
+}
+
+.role-preview-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+    flex-shrink: 0;
+}
+
+.login-role-preview.is-admin {
+    background: var(--gold-100);
+    border-color: var(--gold-400);
+    color: var(--navy-950);
+}
+
+.login-role-preview.is-admin .role-preview-dot {
+    background: var(--gold-500);
+}
+
+.login-role-preview.is-monitor {
+    background: #f0f9ff;
+    border-color: #bae6fd;
+    color: var(--navy-900);
+}
+
+.login-role-preview.is-monitor .role-preview-dot {
+    background: #0284c7;
+}
+
+.login-role-preview.is-lanud {
+    background: var(--accent-ok-bg);
+    border-color: var(--accent-ok-border);
+    color: var(--accent-ok);
+}
+
+.login-role-preview.is-lanud .role-preview-dot {
+    background: #16a34a;
 }
 
 .login-form {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 11px;
+}
+
+.password-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-input-wrap input {
+    padding-right: 74px;
+}
+
+.btn-toggle-password {
+    position: absolute;
+    right: 6px;
+    background: var(--slate-100);
+    color: var(--navy-900);
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-toggle-password:hover {
+    background: #e2e8f0;
 }
 
 .login-error {
@@ -180,42 +310,51 @@ select:focus-visible {
     margin-top: 4px;
 }
 
+.login-security-note {
+    margin-top: 10px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
 .login-helper-box {
-    margin-top: 16px;
-    padding-top: 14px;
+    margin-top: 12px;
+    padding-top: 12px;
     border-top: 1px solid var(--border-light);
     font-size: 11.5px;
     color: var(--slate-700);
-    max-height: 160px;
+    max-height: 145px;
     overflow-y: auto;
 }
 
 .login-helper-title {
     font-weight: 800;
     color: var(--navy-950);
-    margin-bottom: 6px;
+    margin-bottom: 5px;
 }
 
 .login-helper-row {
     padding: 2px 0;
 }
 
-.login-helper-box code {
+.login-helper-box code,
+.login-security-note code {
     font-family: "JetBrains Mono", monospace;
     background: var(--slate-100);
     padding: 1px 5px;
     border-radius: 4px;
-    font-size: 11px;
+    font-size: 10.5px;
 }
 
 .akun-chip {
-    background: rgba(246, 216, 117, 0.14);
-    border: 1px solid rgba(246, 216, 117, 0.45);
+    background: linear-gradient(135deg, rgba(246, 216, 117, 0.2), rgba(212, 160, 23, 0.12));
+    border: 1px solid rgba(246, 216, 117, 0.55);
     color: var(--gold-300);
-    padding: 5px 10px;
+    padding: 5px 11px;
     border-radius: 7px;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 800;
+    letter-spacing: 0.35px;
     white-space: nowrap;
 }
 
