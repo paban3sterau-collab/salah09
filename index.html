@@ -11,31 +11,59 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261214i">
+    <link rel="stylesheet" href="style.css?v=20261214j">
 </head>
 <body class="tniau-dashboard is-locked">
-    <!-- MODAL LOGIN AKUN STERAU (ADMIN), KOOPSUDNAS, KODAU & LANUD -->
+    <!-- GERBANG LOGIN RESMI AKUN STERAU (ADMIN), KOOPSUDNAS, KODAU & LANUD -->
     <div id="login-overlay" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
         <div class="login-card">
-            <div class="login-card-head">
-                <span class="login-badge">OTORISASI AKSES SISTEM</span>
-                <h2 id="login-modal-title">Login Akun STERAU, KOOPSUDNAS, KODAU &amp; Lanud</h2>
-                <p><strong>STERAU</strong> bertindak sebagai <strong>Admin</strong>, <strong>KOOPSUDNAS</strong> &amp; <strong>KODAU</strong> sebagai <strong>Monitoring</strong>, dan <strong>Lanud</strong> mengelola satuan masing-masing.</p>
+            <div class="login-official-banner">
+                <div class="login-emblem-pair" aria-hidden="true">
+                    <span class="login-emblem-circle">
+                        <img src="logo-sbp.png" alt="Lambang TNI AU" onload="this.classList.add('is-loaded')">
+                    </span>
+                    <span class="login-emblem-circle">
+                        <img src="LOGO STERAU.png.png" alt="Lambang STERAU" onload="this.classList.add('is-loaded')">
+                    </span>
+                </div>
+                <div class="login-official-meta">
+                    <span class="login-badge">PORTAL RESMI INTERNAL &bull; MABES TNI AU</span>
+                    <div class="login-instansi-sub">STAF TERITORIAL TNI ANGKATAN UDARA</div>
+                </div>
             </div>
+
+            <div class="login-card-head">
+                <h2 id="login-modal-title">Autentikasi Akun Dinas &amp; Satuan</h2>
+                <p><strong>STERAU</strong> sebagai <strong>Admin</strong>, <strong>KOOPSUDNAS</strong> &amp; <strong>KODAU</strong> sebagai <strong>Monitoring</strong>, dan <strong>Lanud</strong> mengelola satuan masing-masing.</p>
+            </div>
+
+            <div id="login-role-preview" class="login-role-preview" aria-live="polite">
+                <span class="role-preview-dot"></span>
+                <span>Cakupan Akses: <strong>Menunggu Identitas Akun</strong></span>
+            </div>
+
             <form id="form-login" class="login-form">
                 <div class="field">
-                    <label for="login-username">Username Akun *</label>
+                    <label for="login-username">Username Dinas / Satuan *</label>
                     <input type="text" id="login-username" placeholder="Contoh: sterau, koopsudnas, kodau1, atau halim" autocomplete="username" required>
                 </div>
                 <div class="field">
-                    <label for="login-password">Password *</label>
-                    <input type="password" id="login-password" placeholder="Masukkan password akun" autocomplete="current-password" required>
+                    <label for="login-password">Kata Sandi Akun *</label>
+                    <div class="password-input-wrap">
+                        <input type="password" id="login-password" placeholder="Masukkan kata sandi resmi" autocomplete="current-password" required>
+                        <button type="button" id="btn-toggle-password" class="btn-toggle-password" aria-label="Tampilkan atau sembunyikan kata sandi">Lihat</button>
+                    </div>
                 </div>
-                <p id="login-error" class="login-error" hidden>Username atau password tidak sesuai.</p>
-                <button type="submit" id="btn-login-submit" class="btn-submit login-submit-btn">Masuk ke Dashboard</button>
+                <p id="login-error" class="login-error" hidden>Username atau kata sandi tidak sesuai. Periksa kembali kredensial akun resmi Anda.</p>
+                <button type="submit" id="btn-login-submit" class="btn-submit login-submit-btn">Masuk ke Sistem Resmi</button>
             </form>
+
+            <div class="login-security-note">
+                <span>Sesi terenkripsi lokal &bull; Kredensial dapat diatur pada <code>AKUN_SISTEM</code> di <code>script.js</code></span>
+            </div>
+
             <div class="login-helper-box">
-                <div class="login-helper-title">Daftar Akun Contoh (Dapat Disesuaikan di <code>script.js</code>)</div>
+                <div class="login-helper-title">Referensi Akun Resmi (Contoh Operasional)</div>
                 <div class="login-helper-row">
                     <span><strong>Admin STERAU:</strong> <code>sterau</code> / <code>Sterau@2026</code></span>
                 </div>
@@ -110,7 +138,7 @@
                     </span>
                 </div>
                 <button type="button" id="btn-update-waktu" class="btn-sync-top">Update Waktu</button>
-                <span id="badge-akun-aktif" class="akun-chip" hidden>Akun: -</span>
+                <span id="badge-akun-aktif" class="akun-chip" hidden>Akun Resmi: -</span>
                 <button type="button" id="btn-logout" class="btn-logout-top" hidden>Logout</button>
             </div>
         </div>
@@ -445,6 +473,6 @@
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <script src="script.js?v=20261214i"></script>
+    <script src="script.js?v=20261214j"></script>
 </body>
 </html>
