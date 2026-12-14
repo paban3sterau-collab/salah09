@@ -606,6 +606,8 @@ const el = {
     formLogin: document.getElementById("form-login"),
     loginUsername: document.getElementById("login-username"),
     loginPassword: document.getElementById("login-password"),
+    btnTogglePassword: document.getElementById("btn-toggle-password"),
+    loginRolePreview: document.getElementById("login-role-preview"),
     loginError: document.getElementById("login-error"),
     badgeAkunAktif: document.getElementById("badge-akun-aktif"),
     btnLogout: document.getElementById("btn-logout"),
@@ -661,6 +663,12 @@ const processedLogoUrls = new Map();
  * - KODAU I/II/III = Monitoring wilayah KODAU (role: "monitor_kodau")
  * - Lanud = Kelola data Lanud sendiri (role: "lanud")
  * ============================================================================ */
+function findAccountByUsername(usernameInput) {
+    const u = String(usernameInput || "").trim().toLowerCase();
+    if (!u) return null;
+    return Object.values(AKUN_SISTEM).find((acc) => acc.username.toLowerCase() === u) || null;
+}
+
 function findAccountByCredentials(usernameInput, passwordInput) {
     const u = String(usernameInput || "").trim().toLowerCase();
     const p = String(passwordInput || "");
@@ -670,6 +678,37 @@ function findAccountByCredentials(usernameInput, passwordInput) {
         (acc) => acc.username.toLowerCase() === u && acc.password === p
     );
     return matched || null;
+}
+
+function updateLoginRolePreview() {
+    if (!el.loginRolePreview || !el.loginUsername) return;
+    const rawU = String(el.loginUsername.value || "").trim();
+    if (!rawU) {
+        el.loginRolePreview.className = "login-role-preview";
+        el.loginRolePreview.innerHTML = `<span class="role-preview-dot"></span><span>Cakupan Akses: <strong>Menunggu Identitas Akun</strong></span>`;
+        return;
+    }
+
+    const acc = findAccountByUsername(rawU);
+    if (!acc) {
+        el.loginRolePreview.className = "login-role-preview is-unknown";
+        el.loginRolePreview.innerHTML = `<span class="role-preview-dot"></span><span>Identitas: <strong>${escapeHtml(rawU)}</strong> (Diverifikasi saat masuk)</span>`;
+        return;
+    }
+
+    if (acc.role === "admin") {
+        el.loginRolePreview.className = "login-role-preview is-admin";
+        el.loginRolePreview.innerHTML = `<span class="role-preview-dot"></span><span>Otoritas: <strong>ADMIN STERAU</strong> &bull; Akses Penuh Nasional</span>`;
+    } else if (acc.role === "monitor_koopsudnas") {
+        el.loginRolePreview.className = "login-role-preview is-monitor";
+        el.loginRolePreview.innerHTML = `<span class="role-preview-dot"></span><span>Otoritas: <strong>MONITORING KOOPSUDNAS</strong> &bull; Baca &amp; Rekap Nasional</span>`;
+    } else if (acc.role === "monitor_kodau") {
+        el.loginRolePreview.className = "login-role-preview is-monitor";
+        el.loginRolePreview.innerHTML = `<span class="role-preview-dot"></span><span>Otoritas: <strong>MONITORING ${escapeHtml(acc.kodau)}</strong> &bull; Baca &amp; Rekap Wilayah</span>`;
+    } else {
+        el.loginRolePreview.className = "login-role-preview is-lanud";
+        el.loginRolePreview.innerHTML = `<span class="role-preview-dot"></span><span>Satuan: <strong>${escapeHtml(acc.lanud)}</strong> &bull; Kelola Data Satuan</span>`;
+    }
 }
 
 function saveSession(account) {
@@ -745,7 +784,7 @@ function applyAccountScopeToUI() {
     if (el.badgeAkunAktif) {
         el.badgeAkunAktif.hidden = !isLoggedIn;
         if (isLoggedIn) {
-            el.badgeAkunAktif.textContent = currentSession.label;
+            el.badgeAkunAktif.textContent = `AKUN RESMI: ${currentSession.label}`;
         }
     }
 
@@ -753,7 +792,10 @@ function applyAccountScopeToUI() {
         el.btnLogout.hidden = !isLoggedIn;
     }
 
-    if (!isLoggedIn) return;
+    if (!isLoggedIn) {
+        updateLoginRolePreview();
+        return;
+    }
 
     const monitoringOnly = isMonitoringOnlyUser();
     document.body.classList.toggle("is-monitoring-only", monitoringOnly);
@@ -915,7 +957,7 @@ function processLogoForUniformBackground(img) {
 function initUniformLogos() {
     const logoImgs = Array.from(
         document.querySelectorAll(
-            ".topbar-tniau-icon, .emblem-img, .mini-emblem-box img, .emblem-card-media img, .footer-sterau-logo"
+            ".topbar-tniau-icon, .emblem-img, .mini-emblem-box img, .emblem-card-media img, .footer-sterau-logo, .login-emblem-circle img"
         )
     );
 
@@ -2055,6 +2097,18 @@ function handleDownloadExcel() {
 }
 
 function bindEvents() {
+    if (el.loginUsername) {
+        el.loginUsername.addEventListener("input", updateLoginRolePreview);
+    }
+
+    if (el.btnTogglePassword && el.loginPassword) {
+        el.btnTogglePassword.addEventListener("click", () => {
+            const isPass = el.loginPassword.type === "password";
+            el.loginPassword.type = isPass ? "text" : "password";
+            el.btnTogglePassword.textContent = isPass ? "Sembunyi" : "Lihat";
+        });
+    }
+
     if (el.formLogin) {
         el.formLogin.addEventListener("submit", (ev) => {
             ev.preventDefault();
@@ -2064,7 +2118,11 @@ function bindEvents() {
                 return;
             }
             if (el.loginError) el.loginError.hidden = true;
-            if (el.loginPassword) el.loginPassword.value = "";
+            if (el.loginPassword) {
+                el.loginPassword.type = "password";
+                el.loginPassword.value = "";
+            }
+            if (el.btnTogglePassword) el.btnTogglePassword.textContent = "Lihat";
             saveSession(acc);
             applyAccountScopeToUI();
         });
@@ -2074,7 +2132,11 @@ function bindEvents() {
         el.btnLogout.addEventListener("click", () => {
             clearSession();
             if (el.loginUsername) el.loginUsername.value = "";
-            if (el.loginPassword) el.loginPassword.value = "";
+            if (el.loginPassword) {
+                el.loginPassword.type = "password";
+                el.loginPassword.value = "";
+            }
+            if (el.btnTogglePassword) el.btnTogglePassword.textContent = "Lihat";
             if (el.loginError) el.loginError.hidden = true;
             applyAccountScopeToUI();
         });
